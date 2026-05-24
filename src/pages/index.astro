@@ -1,0 +1,207 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BlogCard from '../components/BlogCard.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { getCollection } from 'astro:content';
+
+// Get featured blog posts
+const allPosts = await getCollection('blog');
+const featuredPosts = allPosts.filter(post => post.data.featured).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()).slice(0, 3);
+
+// Get all posts for latest section
+const latestPosts = allPosts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()).slice(0, 6);
+
+// Get featured tools
+const allTools = await getCollection('tools');
+const featuredTools = allTools.filter(tool => tool.data.featured).slice(0, 4);
+
+// Get categories
+const categories = await getCollection('categories');
+const featuredCategories = categories.filter(cat => cat.data.featured).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Layout title="The DIY Veteran - Real-World DIY Repairs & Tool Tips" description="Expert DIY repair tutorials, lawn mower fixes, and practical solutions for the do-it-yourselfer.">
+  <Header />
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-b from-deep-blue to-darker py-20 md:py-32">
+    <div class="section-container">
+      <div class="max-w-3xl">
+        <h1 class="hero-text mb-6">The DIY Veteran</h1>
+        <p class="text-xl md:text-2xl text-gray-300 mb-4 leading-relaxed">
+          Real-world DIY repairs, mower fixes, tool tips, and practical solutions that actually work.
+        </p>
+        <p class="text-lg text-gray-400 mb-8">
+          Learn from real experience, not theory. Every repair has been done in the garage and tested.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="/blog" class="btn-primary">
+            Read Latest Repairs
+          </a>
+          <a href="/tools" class="btn-ghost">
+            See Tool Recommendations
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Categories -->
+  <section class="py-12 border-b border-gray-700">
+    <div class="section-container">
+      <h2 class="text-3xl font-bold mb-8">Popular Categories</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {featuredCategories.map(category => (
+          <a
+            href={`/categories/${category.slug}`}
+            class="card-hover group p-6 text-center"
+          >
+            {category.data.icon && (
+              <div class="text-4xl mb-3">
+                {category.data.icon}
+              </div>
+            )}
+            <h3 class="font-bold text-lg group-hover:text-accent-orange transition-colors">
+              {category.data.name}
+            </h3>
+            <p class="text-gray-400 text-sm mt-2">
+              {category.data.description}
+            </p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Blog Posts -->
+  {featuredPosts.length > 0 && (
+    <section class="py-12 border-b border-gray-700">
+      <div class="section-container">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-3xl font-bold">Featured Repairs</h2>
+          <a href="/blog" class="text-accent-orange hover:text-accent-yellow font-bold transition-colors">
+            View All →
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {featuredPosts.map(post => (
+            <BlogCard
+              title={post.data.title}
+              description={post.data.description}
+              image={post.data.featuredImage}
+              category={post.data.category}
+              date={post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+              slug={post.slug}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Featured Tools Section -->
+  {featuredTools.length > 0 && (
+    <section class="py-12 border-b border-gray-700 bg-dark-gray">
+      <div class="section-container">
+        <div class="flex items-center justify-between mb-8">
+          <div>
+            <h2 class="text-3xl font-bold mb-2">My Favorite Tools</h2>
+            <p class="text-gray-400">Hand-picked tools I actually use and recommend</p>
+          </div>
+          <a href="/tools" class="text-accent-orange hover:text-accent-yellow font-bold transition-colors">
+            View All →
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {featuredTools.map(tool => (
+            <ToolCard
+              name={tool.data.name}
+              description={tool.data.description}
+              image={tool.data.image}
+              affiliateUrl={tool.data.affiliateUrl}
+              price={tool.data.price}
+              rating={tool.data.rating}
+              featured={tool.data.featured}
+            />
+          ))}
+        </div>
+        <div class="mt-8 p-6 bg-darker border border-gray-700 rounded-lg text-center">
+          <p class="text-gray-300 text-sm mb-4">
+            As an Amazon Associate, I earn from qualifying purchases. Every link helps me create more free content.
+          </p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Latest Posts Section -->
+  {latestPosts.length > 0 && (
+    <section class="py-12 border-b border-gray-700">
+      <div class="section-container">
+        <h2 class="text-3xl font-bold mb-8">Latest Repairs</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {latestPosts.map(post => (
+            <BlogCard
+              title={post.data.title}
+              description={post.data.description}
+              image={post.data.featuredImage}
+              category={post.data.category}
+              date={post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+              slug={post.slug}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- About Section -->
+  <section class="py-12 border-b border-gray-700 bg-dark-gray">
+    <div class="section-container">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h2 class="text-3xl font-bold mb-4">Who's Behind This?</h2>
+          <p class="text-gray-300 mb-4">
+            I'm a veteran DIY enthusiast with over 20 years of hands-on experience fixing lawn mowers, small engines, and everything in between. I started this channel to share real solutions that actually work – not the polished, scripted stuff you find elsewhere.
+          </p>
+          <p class="text-gray-300 mb-6">
+            Every repair guide here has been tested in my own garage. If it didn't work for me, it's not on this site.
+          </p>
+          <div class="flex gap-4">
+            <a href="#" class="btn-primary">Subscribe on YouTube</a>
+            <a href="#" class="btn-ghost">Follow on Twitter</a>
+          </div>
+        </div>
+        <div class="bg-dark-gray border border-gray-700 rounded-lg h-64 flex items-center justify-center">
+          <img src="/images/placeholder-avatar.svg" alt="DIY Veteran" class="w-full h-full object-cover rounded-lg" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter Section -->
+  <section class="py-12 border-b border-gray-700">
+    <div class="section-container">
+      <div class="max-w-2xl mx-auto text-center bg-deep-blue border border-blue-700 rounded-lg p-8">
+        <h2 class="text-3xl font-bold mb-4">Get Free Repair Guides</h2>
+        <p class="text-gray-300 mb-6">
+          Subscribe to get the latest DIY repair guides, tool reviews, and maintenance tips delivered straight to your inbox.
+        </p>
+        <form class="flex flex-col sm:flex-row gap-3 mb-4">
+          <input
+            type="email"
+            placeholder="your@email.com"
+            class="flex-1 px-4 py-3 bg-darker border border-gray-600 rounded text-white placeholder-gray-500 focus:outline-none focus:border-accent-orange"
+            required
+          />
+          <button type="submit" class="btn-primary whitespace-nowrap">Subscribe</button>
+        </form>
+        <p class="text-gray-400 text-sm">No spam. Unsubscribe anytime. Just real repair content.</p>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>

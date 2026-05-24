@@ -1,0 +1,879 @@
+---
+// This is a simple, lightweight admin dashboard
+// In production, you'd want to add proper authentication
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - The DIY Veteran</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #0f172a;
+            color: #f8fafc;
+        }
+
+        .admin-container {
+            min-height: 100vh;
+            background: #111827;
+            color: #f3f4f6;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 18rem;
+            background: #111827;
+            border-right: 1px solid #334155;
+            padding: 1.5rem;
+        }
+
+        .sidebar .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .brand-badge {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #f97316, #facc15);
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .nav-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            padding: 0.9rem 1rem;
+            border-radius: 0.75rem;
+            background: transparent;
+            color: #e2e8f0;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: #1e293b;
+            color: #f97316;
+            border-color: #334155;
+        }
+
+        .main {
+            flex: 1;
+            overflow: auto;
+            padding: 2rem;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+
+        @media (min-width: 768px) {
+            .grid-4 {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .card-strong {
+            font-size: 1.875rem;
+            font-weight: 800;
+        }
+
+        .card-label {
+            color: #94a3b8;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .panel h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .toolbar-btn {
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            background: #f97316;
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background: #ea580c;
+        }
+
+        .card-dark {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .table thead {
+            background: #0f172a;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .table button {
+            background: none;
+            border: none;
+            color: #f97316;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .panel-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .panel-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            z-index: 50;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 56rem;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        .modal-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .modal-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .field label {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #f8fafc;
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            font-family: 'Inter', system-ui, sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .field textarea {
+            min-height: 18rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            position: relative;
+        }
+
+        .toolbar-btn {
+            background: #1f2937;
+            color: #f8fafc;
+            border: 1px solid #334155;
+        }
+
+        .emoji-picker {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.35rem;
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+            box-shadow: 0 18px 30px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            min-width: 18rem;
+        }
+
+        .emoji-btn {
+            border: none;
+            background: #1f2937;
+            color: #f8fafc;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .emoji-btn:hover {
+            background: #334155;
+        }
+
+        .toolbar-btn:hover {
+            background: #334155;
+        }
+
+        .brand-title,
+        .page-title,
+        .section-description {
+            margin: 0;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+        }
+
+        .section-description {
+            color: #94a3b8;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            z-index: 50;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .status-text {
+            color: #94a3b8;
+            min-height: 1.25rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="admin-container">
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="brand">
+                <div class="brand-badge">
+                    <span>V</span>
+                </div>
+                <span class="brand-title">Admin</span>
+            </div>
+
+            <div class="nav-list">
+                <button onclick="showSection(event, 'dashboard')" class="nav-btn active">Dashboard</button>
+                <button onclick="showSection(event, 'posts')" class="nav-btn">Posts</button>
+                <button onclick="showSection(event, 'tools')" class="nav-btn">Tools</button>
+                <button onclick="showSection(event, 'categories')" class="nav-btn">Categories</button>
+                <button onclick="showSection(event, 'settings')" class="nav-btn">Settings</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <div class="section">
+                <!-- Header -->
+                <div class="section-header">
+                    <h1 class="text-4xl font-bold mb-2">Admin Dashboard</h1>
+                    <p class="text-gray-400">Manage your DIY Veteran content</p>
+                </div>
+
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="admin-section">
+                    <div class="grid-4 section">
+                        <div class="card">
+                            <span class="card-label">Total Posts</span>
+                            <div class="card-strong" id="total-posts">0</div>
+                        </div>
+                        <div class="card">
+                            <span class="card-label">Total Tools</span>
+                            <div class="card-strong" id="total-tools">0</div>
+                        </div>
+                        <div class="card">
+                            <span class="card-label">Categories</span>
+                            <div class="card-strong" id="total-categories">0</div>
+                        </div>
+                        <div class="card">
+                            <span class="card-label">Last Updated</span>
+                            <div class="card-strong" id="last-updated">Today</div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Welcome to Your Admin Panel</h3>
+                        <p>Use the navigation to manage your blog posts, tools, and categories. This is a lightweight admin interface designed for simplicity and speed.</p>
+                        <ul>
+                            <li>✓ Create and edit blog posts in Markdown</li>
+                            <li>✓ Add YouTube embeds and affiliate links</li>
+                            <li>✓ Manage tool recommendations</li>
+                            <li>✓ Organize content by category</li>
+                            <li>✓ SEO optimization support</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Posts Section -->
+                <div id="posts" class="admin-section hidden">
+                    <div class="panel panel-header">
+                        <h2>Blog Posts</h2>
+                        <button onclick="newEntry('blog')" class="btn-primary">+ New Post</button>
+                    </div>
+                    </div>
+                    <div class="card card-dark">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="posts-table">
+                                <tr>
+                                    <td colspan="4" class="text-center">No posts yet. Create your first post to get started.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tools Section -->
+                <div id="tools" class="admin-section hidden">
+                    <div class="panel panel-header">
+                        <h2>Tools</h2>
+                        <button onclick="newEntry('tools')" class="btn-primary">+ New Tool</button>
+                    </div>
+                    <div class="card card-dark">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Rating</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tools-table">
+                                <tr>
+                                    <td colspan="4" class="text-center">No tools yet. Add your first tool recommendation.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Categories Section -->
+                <div id="categories" class="admin-section hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold">Categories</h2>
+                        <button onclick="newEntry('categories')" class="bg-orange-500 hover:bg-orange-600 text-black font-bold px-6 py-2 rounded transition-colors">
+                            + New Category
+                        </button>
+                    </div>
+                    <div class="panel panel-grid" id="categories-grid">
+                        <div class="card">No categories yet.</div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings" class="admin-section hidden">
+                    <div class="panel">
+                        <h2>Settings</h2>
+                        <div class="field">
+                            <label>Site Title</label>
+                            <input type="text" value="The DIY Veteran" />
+                        </div>
+                        <div class="field">
+                            <label>Site Description</label>
+                            <textarea>Real-world DIY repairs, mower fixes, tool tips, and practical solutions that actually work.</textarea>
+                        </div>
+                        <div class="field">
+                            <label>Author Email</label>
+                            <input type="email" />
+                        </div>
+                        <button class="btn-primary">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-modal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-title">Edit Entry</h2>
+                    <p id="modal-subtitle" class="status-text">Edit raw markdown and save content directly.</p>
+                </div>
+                <button onclick="closeModal()" class="toolbar-btn">Close</button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="modal-grid">
+                    <div class="field">
+                        <label>Collection</label>
+                        <input id="modal-collection" readonly />
+                    </div>
+                    <div class="field">
+                        <label>Slug</label>
+                        <input id="modal-slug" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Raw Markdown</label>
+                    <div class="toolbar">
+                        <button type="button" class="toolbar-btn" onclick="formatSelection('**', '**')">Bold</button>
+                        <button type="button" class="toolbar-btn" onclick="formatSelection('*', '*')">Italic</button>
+                        <button type="button" class="toolbar-btn" onclick="formatSelection('# ', '')">Heading</button>
+                        <button type="button" class="toolbar-btn" onclick="formatSelection('> ', '')">Quote</button>
+                        <button type="button" class="toolbar-btn" onclick="formatSelection('- ', '')">List</button>
+                        <button type="button" class="toolbar-btn" onclick="insertLink()">Link</button>
+                        <button type="button" class="toolbar-btn" onclick="insertImage()">Image</button>
+                        <button type="button" class="toolbar-btn" onclick="triggerImageUpload()">Upload Image</button>
+                        <button id="emoji-toggle" type="button" class="toolbar-btn">Emoji</button>
+                    </div>
+                    <div id="emoji-picker" class="emoji-picker hidden">
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('😀')">😀</button>
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('🎉')">🎉</button>
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('🔥')">🔥</button>
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('💡')">💡</button>
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('✅')">✅</button>
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('✨')">✨</button>
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('🛠️')">🛠️</button>
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('👍')">👍</button>
+                        <button type="button" class="emoji-btn" onclick="insertEmoji('📌')">📌</button>
+                    </div>
+                    <input id="image-upload-input" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+                    <textarea id="modal-content" rows="16"></textarea>
+                </div>
+                <div class="button-row">
+                    <button onclick="closeModal()" class="toolbar-btn">Cancel</button>
+                    <button onclick="saveEntry()" class="btn-primary">Save</button>
+                </div>
+                <div id="modal-status" class="status-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+        let currentEdit = { collection: null, slug: null, isNew: false };
+
+        function getTextarea() {
+            return document.getElementById('modal-content');
+        }
+
+        function insertTextAtCursor(text) {
+            const textarea = getTextarea();
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const value = textarea.value;
+            textarea.value = value.slice(0, start) + text + value.slice(end);
+            textarea.focus();
+            textarea.selectionStart = textarea.selectionEnd = start + text.length;
+        }
+
+        function formatSelection(prefix, suffix) {
+            const textarea = getTextarea();
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selected = textarea.value.slice(start, end);
+            const formatted = `${prefix}${selected || 'text'}${suffix}`;
+            textarea.setRangeText(formatted, start, end, 'end');
+            textarea.focus();
+        }
+
+        function insertLink() {
+            const url = window.prompt('Enter a URL:', 'https://');
+            if (!url) return;
+            const textarea = getTextarea();
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value.slice(start, end) || 'link text';
+            const markdown = `[${text}](${url})`;
+            textarea.setRangeText(markdown, start, end, 'end');
+            textarea.focus();
+        }
+
+        function insertImage() {
+            const url = window.prompt('Enter image URL or path:', '/images/');
+            if (!url) return;
+            const alt = window.prompt('Enter alternative text:', 'Image description') || 'Image';
+            insertTextAtCursor(`![${alt}](${url})`);
+        }
+
+        function toggleEmojiPicker() {
+            const picker = document.getElementById('emoji-picker');
+            picker.classList.toggle('hidden');
+        }
+
+        function insertEmoji(emoji) {
+            insertTextAtCursor(emoji);
+            document.getElementById('emoji-picker').classList.add('hidden');
+        }
+
+        document.addEventListener('click', event => {
+            const picker = document.getElementById('emoji-picker');
+            const toggle = document.getElementById('emoji-toggle');
+            const target = event.target;
+            if (!picker.contains(target) && target !== toggle) {
+                picker.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('emoji-toggle').addEventListener('click', () => {
+            toggleEmojiPicker();
+        });
+
+        document.getElementById('emoji-picker').addEventListener('click', event => {
+            const button = event.target.closest('.emoji-btn');
+            if (!button) return;
+            insertEmoji(button.textContent.trim());
+        });
+
+        function triggerImageUpload() {
+            document.getElementById('image-upload-input').click();
+        }
+
+        async function handleImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const response = await fetch(`${API_BASE}/upload`, {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({}));
+                alert(error.error || 'Unable to upload image.');
+                return;
+            }
+
+            const { url } = await response.json();
+            const alt = window.prompt('Enter alternative text for the uploaded image:', file.name) || file.name;
+            insertTextAtCursor(`![${alt}](${url})`);
+            event.target.value = '';
+        }
+
+        async function loadStats() {
+            const [posts, tools, categories] = await Promise.all([
+                fetch(`${API_BASE}/entries/blog`).then(res => res.json()).catch(() => []),
+                fetch(`${API_BASE}/entries/tools`).then(res => res.json()).catch(() => []),
+                fetch(`${API_BASE}/entries/categories`).then(res => res.json()).catch(() => []),
+            ]);
+
+            document.getElementById('total-posts').textContent = posts.length;
+            document.getElementById('total-tools').textContent = tools.length;
+            document.getElementById('total-categories').textContent = categories.length;
+            document.getElementById('last-updated').textContent = new Date().toLocaleDateString();
+
+            renderPosts(posts);
+            renderTools(tools);
+            renderCategories(categories);
+        }
+
+        function showSection(event, section) {
+            event.preventDefault();
+            document.querySelectorAll('.admin-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(section).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function openModal({ collection, slug = '', raw = '', isNew = false }) {
+            currentEdit = { collection, slug, isNew };
+            document.getElementById('modal-title').textContent = isNew ? `New ${collection.slice(0, -1)}` : `Edit ${collection.slice(0, -1)}`;
+            document.getElementById('modal-subtitle').textContent = isNew
+                ? 'Enter a new slug and paste raw Markdown content.'
+                : 'Edit raw Markdown content and save your changes.';
+            document.getElementById('modal-collection').value = collection;
+            document.getElementById('modal-slug').value = slug;
+            getTextarea().value = raw;
+            document.getElementById('modal-status').textContent = '';
+            document.getElementById('admin-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('admin-modal').classList.remove('active');
+        }
+
+        async function fetchEntry(collection, slug) {
+            const res = await fetch(`${API_BASE}/entries/${collection}/${slug}`);
+            if (!res.ok) {
+                alert('Could not load entry. Make sure the admin server is running.');
+                return null;
+            }
+            return res.json();
+        }
+
+        function renderPosts(entries) {
+            const tbody = document.getElementById('posts-table');
+            if (!Array.isArray(entries) || entries.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center">No posts yet. Create your first post to get started.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = entries.map(entry => {
+                const date = entry.data.pubDate ? new Date(entry.data.pubDate).toLocaleDateString() : 'No date';
+                return `<tr>
+                    <td>${entry.data.title || entry.slug}</td>
+                    <td>${entry.data.category || '-'}</td>
+                    <td>${date}</td>
+                    <td><button onclick="editEntry('blog', '${entry.slug}')">Edit</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderTools(entries) {
+            const tbody = document.getElementById('tools-table');
+            if (!Array.isArray(entries) || entries.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center">No tools yet. Add your first tool recommendation.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = entries.map(entry => {
+                return `<tr>
+                    <td>${entry.data.name || entry.slug}</td>
+                    <td>${entry.data.category || '-'}</td>
+                    <td>${entry.data.rating || '-'}</td>
+                    <td><button onclick="editEntry('tools', '${entry.slug}')">Edit</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderCategories(entries) {
+            const grid = document.getElementById('categories-grid');
+            if (!Array.isArray(entries) || entries.length === 0) {
+                grid.innerHTML = `<div class="card">No categories yet.</div>`;
+                return;
+            }
+            grid.innerHTML = entries.map(entry => {
+                return `<div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>${entry.data.name || entry.slug}</h3>
+                            <p>${entry.data.description || 'No description'}</p>
+                        </div>
+                        <button onclick="editEntry('categories', '${entry.slug}')">Edit</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function editEntry(collection, slug) {
+            const entry = await fetchEntry(collection, slug);
+            if (!entry) return;
+            openModal({ collection, slug, raw: entry.raw, isNew: false });
+        }
+
+        function newEntry(collection) {
+            openModal({ collection, slug: '', raw: `---\n# Add frontmatter here\n---\n\nStart your content here.`, isNew: true });
+        }
+
+        async function saveEntry() {
+            const collection = document.getElementById('modal-collection').value;
+            const slug = document.getElementById('modal-slug').value.trim();
+            const rawContent = getTextarea().value;
+            const status = document.getElementById('modal-status');
+            status.textContent = 'Saving...';
+
+            if (!slug) {
+                status.textContent = 'Slug is required.';
+                return;
+            }
+
+            try {
+                const method = currentEdit.isNew ? 'POST' : 'PUT';
+                const url = currentEdit.isNew
+                    ? `${API_BASE}/entries/${collection}`
+                    : `${API_BASE}/entries/${collection}/${currentEdit.slug}`;
+                const body = currentEdit.isNew ? { slug, rawContent } : { rawContent };
+                if (!currentEdit.isNew && slug !== currentEdit.slug) {
+                    body.newSlug = slug;
+                }
+
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                });
+
+                const json = await res.json();
+                if (!res.ok) {
+                    status.textContent = `Error: ${json.error || res.statusText}`;
+                    return;
+                }
+
+                status.textContent = 'Saved successfully.';
+                if (currentEdit.isNew) {
+                    currentEdit.slug = slug;
+                    currentEdit.isNew = false;
+                } else if (json.slug) {
+                    currentEdit.slug = json.slug;
+                }
+                await loadStats();
+            } catch (error) {
+                status.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        window.showSection = showSection;
+        window.closeModal = closeModal;
+        window.editEntry = editEntry;
+        window.newEntry = newEntry;
+        window.saveEntry = saveEntry;
+        window.formatSelection = formatSelection;
+        window.insertLink = insertLink;
+        window.insertImage = insertImage;
+        window.triggerImageUpload = triggerImageUpload;
+        window.toggleEmojiPicker = toggleEmojiPicker;
+        window.insertEmoji = insertEmoji;
+        window.handleImageUpload = handleImageUpload;
+
+        loadStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout title="About The DIY Veteran" description="Learn about the creator behind The DIY Veteran and the mission to provide real, tested DIY repair solutions.">
+  <Header />
+
+  <!-- Header -->
+  <section class="bg-dark-gray border-b border-gray-700 py-12">
+    <div class="section-container">
+      <h1 class="text-4xl font-bold mb-4">About The DIY Veteran</h1>
+      <p class="text-xl text-gray-300">
+        Real experience. Real solutions. No fluff.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <section class="py-12">
+    <div class="section-container">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center max-w-5xl">
+        <div>
+          <h2 class="text-3xl font-bold mb-6">Who I Am</h2>
+          <div class="space-y-4 text-gray-300">
+            <p>
+              I'm a DIY veteran with over 20 years of hands-on experience fixing lawn mowers, small engines, and just about everything else that breaks in the garage and yard.
+            </p>
+            <p>
+              Unlike polished YouTube tutorials or overly complicated blog posts, my goal is simple: share real solutions that actually work. Every repair, every tip, every tool recommendation on this site has been tested in my own garage.
+            </p>
+            <p>
+              I've learned from mistakes, figured out what actually works, and developed efficient solutions that save time and money. Now I'm sharing that experience with you.
+            </p>
+            <p>
+              No affiliate spam for products I don't use. No clickbait. No "you'll never believe what happened" drama. Just practical, veteran-tested repair advice.
+            </p>
+          </div>
+        </div>
+        <div class="bg-dark-gray border border-gray-700 rounded-lg h-96 flex items-center justify-center">
+          <div class="text-center text-gray-500">
+            <p>Featured image placeholder</p>
+            <p class="text-sm">(Add your photo to /public/images/about.jpg)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values Section -->
+  <section class="py-12 bg-dark-gray border-y border-gray-700">
+    <div class="section-container">
+      <h2 class="text-3xl font-bold mb-12 text-center">What I Stand For</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="card text-center">
+          <div class="text-4xl mb-4">🔧</div>
+          <h3 class="font-bold text-lg mb-2">Practical</h3>
+          <p class="text-gray-400 text-sm">Real-world solutions for real problems you'll actually encounter.</p>
+        </div>
+        <div class="card text-center">
+          <div class="text-4xl mb-4">✓</div>
+          <h3 class="font-bold text-lg mb-2">Tested</h3>
+          <p class="text-gray-400 text-sm">Every repair has been done and verified. Not theory. Experience.</p>
+        </div>
+        <div class="card text-center">
+          <div class="text-4xl mb-4">💡</div>
+          <h3 class="font-bold text-lg mb-2">Honest</h3>
+          <p class="text-gray-400 text-sm">I only recommend tools and solutions I actually use and believe in.</p>
+        </div>
+        <div class="card text-center">
+          <div class="text-4xl mb-4">🚀</div>
+          <h3 class="font-bold text-lg mb-2">Fast</h3>
+          <p class="text-gray-400 text-sm">Quick solutions that don't waste your time. Straight to the point.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Content Strategy -->
+  <section class="py-12">
+    <div class="section-container">
+      <div class="max-w-3xl">
+        <h2 class="text-3xl font-bold mb-6">Why This Site?</h2>
+        <div class="space-y-4 text-gray-300 mb-8">
+          <p>
+            I started The DIY Veteran because I was frustrated with generic repair sites that either oversimplify problems or complicate them with unnecessary jargon.
+          </p>
+          <p>
+            After years of YouTube comments asking for written guides, tool lists, and detailed steps, I decided to build a site that combines:
+          </p>
+          <ul class="list-disc list-inside space-y-2 text-gray-400 ml-4">
+            <li>Detailed written repair guides (quick reference from your phone in the garage)</li>
+            <li>Embedded YouTube videos (for visual learners)</li>
+            <li>Honest tool recommendations with affiliate links (I do this for a living, and I'm transparent about it)</li>
+            <li>Fast loading (no bloat, no ads that slow things down)</li>
+            <li>Easy to navigate (find what you need quickly)</li>
+          </ul>
+        </div>
+
+        <h3 class="text-2xl font-bold mb-4">The Goal</h3>
+        <p class="text-gray-300">
+          Save you time and money by sharing what I've learned. Whether you're a complete beginner or someone with experience, my goal is to give you the knowledge and tools to fix things yourself.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social Links -->
+  <section class="py-12 bg-dark-gray border-t border-gray-700">
+    <div class="section-container">
+      <h2 class="text-3xl font-bold mb-8 text-center">Follow & Connect</h2>
+      <div class="max-w-2xl mx-auto">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <a href="#" class="card-hover p-6 text-center group">
+            <div class="text-3xl mb-3">▶️</div>
+            <h3 class="font-bold group-hover:text-accent-orange transition-colors">YouTube</h3>
+            <p class="text-gray-400 text-sm">Full repair tutorials</p>
+          </a>
+          <a href="#" class="card-hover p-6 text-center group">
+            <div class="text-3xl mb-3">𝕏</div>
+            <h3 class="font-bold group-hover:text-accent-orange transition-colors">Twitter/X</h3>
+            <p class="text-gray-400 text-sm">Daily tips</p>
+          </a>
+          <a href="#" class="card-hover p-6 text-center group">
+            <div class="text-3xl mb-3">📧</div>
+            <h3 class="font-bold group-hover:text-accent-orange transition-colors">Email</h3>
+            <p class="text-gray-400 text-sm">Weekly newsletter</p>
+          </a>
+          <a href="#" class="card-hover p-6 text-center group">
+            <div class="text-3xl mb-3">💬</div>
+            <h3 class="font-bold group-hover:text-accent-orange transition-colors">Contact</h3>
+            <p class="text-gray-400 text-sm">Send a message</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>

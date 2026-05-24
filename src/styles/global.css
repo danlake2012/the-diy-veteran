@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  @apply antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  @apply bg-darker text-gray-100;
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  @apply font-heading font-bold;
+  letter-spacing: -0.02em;
+}
+
+a {
+  @apply transition-colors duration-200;
+}
+
+button {
+  @apply transition-all duration-200;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-darker;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-dark-gray rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-600;
+}
+
+/* Utility classes */
+@layer components {
+  .btn-primary {
+    @apply inline-block px-6 py-3 bg-accent-orange hover:bg-accent-yellow text-black font-bold rounded transition-colors duration-200;
+  }
+
+  .btn-secondary {
+    @apply inline-block px-6 py-3 bg-deep-blue hover:bg-blue-700 text-white font-bold rounded transition-colors duration-200;
+  }
+
+  .btn-ghost {
+    @apply inline-block px-6 py-3 border-2 border-gray-600 hover:border-accent-orange text-gray-100 font-bold rounded transition-colors duration-200;
+  }
+
+  .card {
+    @apply bg-dark-gray border border-gray-700 rounded-lg p-6;
+  }
+
+  .card-hover {
+    @apply card hover:border-accent-orange transition-all duration-200;
+  }
+
+  .section-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .hero-text {
+    @apply text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight;
+  }
+
+  .affiliate-badge {
+    @apply inline-block px-3 py-1 bg-accent-yellow text-black text-sm font-bold rounded;
+  }
+}

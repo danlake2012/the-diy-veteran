@@ -1,0 +1,175 @@
+---
+import Layout from './Layout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  author: string;
+  featured: boolean;
+  featuredImage: string;
+  category: string;
+  youtubeId?: string;
+  keywords: string[];
+}
+
+const { title, description, pubDate, updatedDate, author, featured, featuredImage, category, youtubeId, keywords } = Astro.props as Props;
+const formattedDate = pubDate.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+---
+
+<Layout title={title} description={description} image={featuredImage} keywords={keywords}>
+  <article class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-dark-gray border-b border-gray-700 py-8">
+      <div class="section-container">
+        <div class="max-w-3xl">
+          <a href="/blog" class="text-accent-orange hover:text-accent-yellow text-sm font-bold mb-4 inline-block">
+            ← Back to Blog
+          </a>
+          <h1 class="hero-text mb-4">{title}</h1>
+          <p class="text-xl text-gray-300 mb-6">{description}</p>
+          <div class="flex flex-wrap items-center gap-4 text-sm text-gray-400">
+            <span>{author}</span>
+            <span>•</span>
+            <time datetime={pubDate.toISOString()}>{formattedDate}</time>
+            {updatedDate && (
+              <>
+                <span>•</span>
+                <span>Updated {updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </>
+            )}
+            <span>•</span>
+            <a href={`/categories/${category.toLowerCase()}`} class="text-accent-orange hover:text-accent-yellow">
+              {category}
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Featured Image -->
+    <div class="w-full bg-gradient-to-b from-dark-gray to-darker py-8">
+      <div class="section-container">
+        <img 
+          src={featuredImage}
+          alt={title}
+          class="w-full max-w-3xl rounded-lg shadow-2xl"
+          loading="eager"
+          width="1200"
+          height="630"
+        />
+      </div>
+    </div>
+
+    <!-- YouTube Video -->
+    {youtubeId && (
+      <div class="bg-dark-gray py-8 border-b border-gray-700">
+        <div class="section-container">
+          <div class="max-w-3xl">
+            <h2 class="text-2xl font-bold mb-6">Video Tutorial</h2>
+            <div class="aspect-video bg-darker rounded-lg overflow-hidden">
+              <iframe
+                src={`https://www.youtube.com/embed/${youtubeId}`}
+                title="YouTube video player"
+                class="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <!-- Content -->
+    <main class="flex-1 py-12">
+      <div class="section-container">
+        <div class="max-w-3xl prose prose-invert">
+          <slot />
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer CTA -->
+    <footer class="bg-dark-gray border-t border-gray-700 py-12">
+      <div class="section-container">
+        <div class="max-w-3xl bg-deep-blue border border-blue-700 rounded-lg p-8">
+          <h3 class="text-2xl font-bold mb-4">More from The DIY Veteran</h3>
+          <p class="text-gray-300 mb-6">Subscribe to get the latest repairs, tips, and practical solutions delivered to your inbox.</p>
+          <form class="flex flex-col sm:flex-row gap-4">
+            <input
+              type="email"
+              placeholder="Your email"
+              class="flex-1 px-4 py-3 bg-darker border border-gray-600 rounded text-white placeholder-gray-500 focus:outline-none focus:border-accent-orange"
+              required
+            />
+            <button type="submit" class="btn-primary whitespace-nowrap">Subscribe</button>
+          </form>
+        </div>
+      </div>
+    </footer>
+  </article>
+</Layout>
+
+<style is:global>
+  /* Custom prose styles for blog content */
+  .prose {
+    @apply max-w-none;
+  }
+
+  .prose h2 {
+    @apply text-3xl font-bold mt-12 mb-6 text-white;
+  }
+
+  .prose h3 {
+    @apply text-2xl font-bold mt-8 mb-4 text-white;
+  }
+
+  .prose p {
+    @apply text-gray-300 leading-relaxed mb-4;
+  }
+
+  .prose a {
+    @apply text-accent-orange hover:text-accent-yellow underline;
+  }
+
+  .prose ul, .prose ol {
+    @apply ml-6 mb-4 text-gray-300;
+  }
+
+  .prose li {
+    @apply mb-2;
+  }
+
+  .prose pre {
+    @apply bg-darker border border-gray-700 rounded-lg p-4 overflow-x-auto mb-4;
+  }
+
+  .prose code {
+    @apply text-accent-yellow;
+  }
+
+  .prose blockquote {
+    @apply border-l-4 border-accent-orange pl-4 italic text-gray-400 my-6;
+  }
+
+  .prose img {
+    @apply rounded-lg shadow-lg my-6;
+  }
+
+  .prose table {
+    @apply w-full border-collapse border border-gray-700 my-6;
+  }
+
+  .prose th, .prose td {
+    @apply border border-gray-700 p-3 text-left;
+  }
+
+  .prose th {
+    @apply bg-dark-gray font-bold;
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  keywords?: string[];
+}
+
+const { title, description = 'The DIY Veteran - Real-world DIY repairs and practical solutions', image, keywords = [] } = Astro.props as Props;
+let canonicalURL = '';
+let imageUrl: string | undefined = undefined;
+try {
+  if (Astro.site) {
+    canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+    imageUrl = image ? new URL(image, Astro.site).toString() : undefined;
+  } else {
+    // Fallback to a safe string when Astro.site isn't defined during dev
+    canonicalURL = typeof Astro.url === 'string' ? Astro.url : (Astro.url?.toString ? Astro.url.toString() : Astro.url?.pathname ?? '/');
+    imageUrl = image;
+  }
+} catch (e) {
+  canonicalURL = Astro.url?.pathname ?? '/';
+  imageUrl = image;
+}
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    
+    <!-- Primary Meta Tags -->
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords.join(', ')} />
+    <meta name="author" content="DIY Veteran" />
+    
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalURL} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    {imageUrl && <meta property="twitter:image" content={imageUrl} />}
+    
+    <!-- Canonical -->
+    <link rel="canonical" href={canonicalURL} />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    
+    <!-- Sitemap and RSS -->
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="The DIY Veteran - Blog" href="/feed.xml" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-darker text-gray-100">
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  html {
+    font-family: system-ui, sans-serif;
+    overflow-y: scroll;
+  }
+</style>

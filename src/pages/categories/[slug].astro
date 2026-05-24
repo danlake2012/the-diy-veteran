@@ -1,0 +1,76 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const categories = await getCollection('categories');
+  return categories.map(category => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: any;
+}
+
+const { category } = Astro.props;
+const allPosts = await getCollection('blog');
+const categoryPosts = allPosts
+  .filter(post => post.data.category === category.data.name)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+---
+
+<Layout title={`${category.data.name} - The DIY Veteran`} description={category.data.description}>
+  <Header />
+
+  <!-- Header -->
+  <section class="bg-dark-gray border-b border-gray-700 py-12">
+    <div class="section-container">
+      {category.data.icon && (
+        <div class="text-5xl mb-4">
+          {category.data.icon}
+        </div>
+      )}
+      <h1 class="text-4xl font-bold mb-4">{category.data.name}</h1>
+      <p class="text-xl text-gray-300 max-w-3xl">
+        {category.data.description}
+      </p>
+    </div>
+  </section>
+
+  <!-- Posts -->
+  <section class="py-12">
+    <div class="section-container">
+      {categoryPosts.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {categoryPosts.map(post => (
+            <BlogCard
+              title={post.data.title}
+              description={post.data.description}
+              image={post.data.featuredImage}
+              category={post.data.category}
+              date={post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+              slug={post.slug}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="card text-center py-12">
+          <h3 class="text-xl font-bold mb-2">No guides yet</h3>
+          <p class="text-gray-400 mb-6">
+            Guides for this category are coming soon. Check back later!
+          </p>
+          <a href="/blog" class="text-accent-orange hover:text-accent-yellow font-bold">
+            ← View all guides
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <Footer />
+</Layout>

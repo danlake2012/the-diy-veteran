@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thediyveterian.com/sitemap.xml
+
+# Block admin from indexing
+Disallow: /admin
+
+# Block common spam bots
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: AhrefsBot
+Crawl-delay: 1

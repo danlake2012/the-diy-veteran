@@ -1,0 +1,89 @@
+---
+const currentPath = Astro.url?.pathname ?? '/';
+
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Categories', href: '/categories' },
+  { label: 'Tools', href: '/tools' },
+  { label: 'About', href: '/about' },
+];
+---
+
+<header class="sticky top-0 z-50 bg-darker border-b border-gray-700 backdrop-blur-md bg-opacity-90">
+  <nav class="section-container">
+    <div class="flex items-center justify-between py-4">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 bg-gradient-to-br from-accent-orange to-accent-yellow rounded-lg flex items-center justify-center">
+          <span class="text-black font-bold text-lg">V</span>
+        </div>
+        <span class="text-xl font-bold text-white group-hover:text-accent-yellow transition-colors">
+          DIY Veteran
+        </span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-8">
+        {navItems.map(item => (
+          <a
+            href={item.href}
+            class={`font-medium transition-colors ${
+              currentPath === item.href
+                ? 'text-accent-orange'
+                : 'text-gray-300 hover:text-accent-orange'
+            }`}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button
+        class="md:hidden flex items-center justify-center w-10 h-10 rounded hover:bg-dark-gray transition-colors"
+        id="mobile-menu-btn"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="mobile-menu" class="hidden md:hidden pb-4 border-t border-gray-700">
+      <div class="flex flex-col gap-2">
+        {navItems.map(item => (
+          <a
+            href={item.href}
+            class={`block px-4 py-2 rounded transition-colors ${
+              currentPath === item.href
+                ? 'bg-deep-blue text-accent-yellow'
+                : 'text-gray-300 hover:bg-dark-gray'
+            }`}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  if (mobileMenuBtn && mobileMenu) {
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close menu when clicking a link
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+  }
+</script>

@@ -1,0 +1,110 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { getCollection } from 'astro:content';
+
+const allTools = await getCollection('tools');
+const sortedTools = allTools.sort((a, b) => {
+  if (a.data.featured && !b.data.featured) return -1;
+  if (!a.data.featured && b.data.featured) return 1;
+  return b.data.rating ? b.data.rating - (a.data.rating || 0) : 0;
+});
+
+// Get unique categories
+const toolCategories = [...new Set(sortedTools.map(t => t.data.category))];
+---
+
+<Layout title="DIY Tool Recommendations - The DIY Veteran" description="Hand-picked tools I actually use and recommend for DIY repairs. Amazon affiliate links.">
+  <Header />
+
+  <!-- Header -->
+  <section class="bg-dark-gray border-b border-gray-700 py-12">
+    <div class="section-container">
+      <h1 class="text-4xl font-bold mb-4">My Favorite Tools</h1>
+      <p class="text-xl text-gray-300">
+        These are the exact tools I use in my garage. Each one has been tested and proven to work.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <div class="min-h-screen py-12">
+    <div class="section-container">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Sidebar - Categories -->
+        <aside class="lg:col-span-1">
+          <div class="card sticky top-24">
+            <h3 class="font-bold text-lg mb-4 text-white">Filter by Category</h3>
+            <div class="space-y-2">
+              <a
+                href="/tools"
+                class="block px-3 py-2 rounded bg-deep-blue text-accent-yellow font-medium"
+              >
+                All Tools
+              </a>
+              {toolCategories.map(category => (
+                <a
+                  href={`#${category.toLowerCase().replace(/\s+/g, '-')}`}
+                  class="block px-3 py-2 rounded text-gray-300 hover:bg-dark-gray transition-colors"
+                >
+                  {category}
+                </a>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <!-- Tools Grid -->
+        <div class="lg:col-span-3">
+          {toolCategories.map(category => {
+            const categoryTools = sortedTools.filter(t => t.data.category === category);
+            return (
+              <div key={category} class="mb-12">
+                <h2 id={category.toLowerCase().replace(/\s+/g, '-')} class="text-2xl font-bold mb-6 text-accent-orange">
+                  {category}
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                  {categoryTools.map(tool => (
+                    <ToolCard
+                      name={tool.data.name}
+                      description={tool.data.description}
+                      image={tool.data.image}
+                      affiliateUrl={tool.data.affiliateUrl}
+                      price={tool.data.price}
+                      rating={tool.data.rating}
+                      featured={tool.data.featured}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+
+          {sortedTools.length === 0 && (
+            <div class="card text-center py-12">
+              <h3 class="text-xl font-bold mb-2">No tools yet</h3>
+              <p class="text-gray-400">
+                Tool recommendations coming soon!
+              </p>
+            </div>
+          )}
+
+          <!-- Affiliate Disclosure -->
+          <div class="mt-12 p-6 bg-dark-gray border border-gray-700 rounded-lg">
+            <h3 class="font-bold text-white mb-3">📢 Affiliate Disclosure</h3>
+            <p class="text-gray-300 text-sm mb-3">
+              I'm an Amazon Associate. When you click through my links and make a purchase, I earn a small commission at no extra cost to you. This helps me create more free content and tutorials.
+            </p>
+            <p class="text-gray-400 text-sm">
+              I only recommend tools I actually use and believe in. If a tool isn't worth the money, it won't be on this list.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <Footer />
+</Layout>

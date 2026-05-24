@@ -1,0 +1,35 @@
+{
+  "name": "the-diy-veteran",
+  "version": "1.0.0",
+  "description": "Modern DIY repair creator website with Astro",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "admin": "node scripts/admin-server.js"
+  },
+  "keywords": [
+    "DIY",
+    "repair",
+    "blog",
+    "astro"
+  ],
+  "author": "DIY Veteran",
+  "license": "MIT",
+  "dependencies": {
+    "astro": "^4.11.0",
+    "@astrojs/tailwind": "^5.1.0",
+    "tailwindcss": "^3.4.1",
+    "autoprefixer": "^10.4.18",
+    "postcss": "^8.4.35",
+    "cors": "^2.8.5",
+    "express": "^4.18.4",
+    "gray-matter": "^4.0.3",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.6",
+    "typescript": "^5.3.3"
+  }
+}

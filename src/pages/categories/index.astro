@@ -1,0 +1,58 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { getCollection } from 'astro:content';
+
+const allCategories = await getCollection('categories');
+const allPosts = await getCollection('blog');
+---
+
+<Layout title="DIY Repair Categories - The DIY Veteran" description="Browse DIY repair guides by category. From lawn mower repair to electrical work.">
+  <Header />
+
+  <!-- Header -->
+  <section class="bg-dark-gray border-b border-gray-700 py-12">
+    <div class="section-container">
+      <h1 class="text-4xl font-bold mb-4">Repair Categories</h1>
+      <p class="text-xl text-gray-300">
+        Find repair guides organized by type. Pick your category to get started.
+      </p>
+    </div>
+  </section>
+
+  <!-- Categories Grid -->
+  <section class="py-12">
+    <div class="section-container">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        {allCategories.map(category => {
+          const postCount = allPosts.filter(p => p.data.category === category.data.name).length;
+          return (
+            <a
+              href={`/categories/${category.slug}`}
+              class="card-hover group p-8 text-center"
+            >
+              {category.data.icon && (
+                <div class="text-5xl mb-4">
+                  {category.data.icon}
+                </div>
+              )}
+              <h3 class="text-2xl font-bold mb-2 group-hover:text-accent-orange transition-colors">
+                {category.data.name}
+              </h3>
+              <p class="text-gray-400 mb-4">
+                {category.data.description}
+              </p>
+              <div class="text-accent-orange font-bold">
+                {postCount} {postCount === 1 ? 'guide' : 'guides'}
+              </div>
+            </a>
+          );
+        })}}
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
